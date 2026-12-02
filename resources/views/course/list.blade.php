@@ -1,5 +1,15 @@
 <x-layouts.app title="Courses">
     <h1>Courses</h1>
+
+    <p>Welcome, {{ auth()->user()->name }}!</p>
+
+    <form action="{{ route('logout') }}" method="POST">
+        @csrf
+        <button type="submit">Logout</button>
+    </form>
+
+    <br>
+
     <a href="{{ route('courses.create') }}" class="btn">Create Course</a>
 
     <table>
@@ -25,8 +35,11 @@
                     <td>{{ $course->is_active ? 'Yes' : 'No' }}</td>
                     <td>
                         <a href="{{ route('courses.show', $course) }}">View</a>
-                        <a href="{{ route('courses.edit', $course) }}">Edit</a>
-                        <x-delete-form :action="route('courses.destroy', $course)" />
+
+                        @if(auth()->id() === $course->user_id)
+                            <a href="{{ route('courses.edit', $course) }}">Edit</a>
+                            <x-delete-form :action="route('courses.destroy', $course)" />
+                        @endif
                     </td>
                 </tr>
             @empty

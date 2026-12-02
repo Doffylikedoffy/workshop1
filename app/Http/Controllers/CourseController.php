@@ -20,7 +20,9 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
-        $course = Course::create($request->validate($this->rules()));
+        $course = $request->user()->courses()->create(
+            $request->validate($this->rules())
+        );
 
         return redirect()
             ->route('courses.index')
@@ -32,13 +34,17 @@ class CourseController extends Controller
         return view('course.detail', ['course' => $course]);
     }
 
-    public function edit(Course $course)
+    public function edit(Request $request, Course $course)
     {
+        abort_unless($course->user_id === $request->user()->id, 403);
+
         return view('course.edit', ['course' => $course]);
     }
 
     public function update(Request $request, Course $course)
     {
+        abort_unless($course->user_id === $request->user()->id, 403);
+
         $course->update($request->validate($this->rules()));
 
         return redirect()
@@ -46,8 +52,10 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
-    public function destroy(Course $course)
+    public function destroy(Request $request, Course $course)
     {
+        abort_unless($course->user_id === $request->user()->id, 403);
+
         $course->delete();
 
         return redirect()
